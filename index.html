@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://script.google.com">
+<title>Misi Astronot</title>
+<style>
+:root{--bg1:#0b1026;--bg2:#2b1a5e;--p:#6c5ce7;--a:#00cec9;--yl:#ffd93d;--tx:#1e1b4b;--mu:#6b7280;--ln:#e5e7eb;--ok:#22c55e;--dg:#ef4444;--wr:#f59e0b;--r:22px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,var(--bg1),var(--bg2) 70%,#4b2a7b);background-attachment:fixed}
+button,input,select{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.st{position:absolute;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.fly{position:absolute;left:-200px;animation:drift 26s linear infinite}
+.fly svg{width:100%;height:auto;animation:wob 4s ease-in-out infinite}
+@keyframes drift{0%{transform:translateX(0) rotate(-12deg)}100%{transform:translateX(calc(100vw + 400px)) rotate(14deg)}}
+@keyframes wob{50%{transform:translateY(-22px) rotate(8deg)}}
+.pl{position:absolute;animation:wob 7s ease-in-out infinite;opacity:.9}
+.shoot{position:absolute;width:120px;height:2px;background:linear-gradient(90deg,#fff,transparent);animation:sh 7s linear infinite;opacity:0}
+@keyframes sh{0%{transform:translate(0,0) rotate(30deg);opacity:1}12%{transform:translate(380px,220px) rotate(30deg);opacity:0}100%{opacity:0}}
+#app{position:relative;z-index:2}
+/* top */
+.top{padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(11,16,38,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:30;border-bottom:2px solid rgba(255,255,255,.12)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}
+.brand img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain}
+.brand small{display:block;font-weight:600;opacity:.75;font-size:11px}
+.menu{display:flex;gap:6px;flex:1;overflow-x:auto}
+.menu a{padding:8px 16px;border-radius:99px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;color:#fff;opacity:.85}
+.menu a.on{background:var(--yl);color:#3b2a00;opacity:1}
+.who{font-size:13px;opacity:.9}
+.timer{font-weight:900;font-size:20px;background:#ff7675;color:#fff;padding:6px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.timer.warn{animation:bl 1s infinite}@keyframes bl{50%{opacity:.5}}
+/* buttons */
+.btn{border:0;border-radius:99px;padding:11px 20px;font-weight:900;font-size:15px;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:.15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:linear-gradient(135deg,#ff9f43,#ff6b6b);color:#fff;box-shadow:0 6px 0 #c0392b55}
+.btn.ghost{background:#fff;color:var(--tx)}
+.btn.ok{background:var(--ok);color:#fff}.btn.dg{background:#fee2e2;color:#b91c1c}.btn.wr{background:#fef3c7;color:#92400e}
+.btn.sm{padding:6px 12px;font-size:12px}.btn.block{width:100%}.btn:disabled{opacity:.5;cursor:not-allowed}
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center}
+.hero{padding:40px max(5vw,30px)}
+.hero h1{font-size:clamp(38px,6vw,72px);margin:10px 0;line-height:1.05;text-shadow:0 4px 0 #0005}
+.hero h1 span{color:var(--yl)}
+.hero p{font-size:18px;opacity:.92;max-width:480px;line-height:1.6}
+.lside{display:grid;place-items:center;padding:24px}
+.lcard{width:min(400px,100%);background:#fff;color:var(--tx);border-radius:30px;padding:28px;box-shadow:0 20px 60px #0008;position:relative}
+.lcard h2{margin:0 0 4px}.lcard p{margin:0 0 10px;color:var(--mu);font-size:14px}
+label{display:block;font-size:13px;font-weight:900;margin:12px 0 5px}
+input,select{width:100%;border:3px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:12px 14px;outline:none;color:var(--tx)}
+input:focus,select:focus{border-color:var(--p)}
+.err{color:var(--dg);font-size:13px;min-height:20px;margin-top:10px;font-weight:700}
+/* layout */
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 60px}
+.hi{display:flex;gap:16px;align-items:center}.hi svg{width:84px;flex:0 0 84px;animation:wob 4s ease-in-out infinite}
+.hi h1{margin:0;font-size:28px}.hi p{margin:4px 0 0;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2);border-radius:var(--r);padding:14px 18px}
+.stat span{font-size:12px;font-weight:800;opacity:.8}.stat b{display:block;font-size:30px;margin-top:4px}
+.sec{font-size:20px;font-weight:900;margin:24px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:#fff;color:var(--tx);border-radius:var(--r);padding:20px;box-shadow:0 10px 30px #0004}
+.ex{display:flex;gap:14px}.ex .ic{font-size:48px;flex:0 0 64px;height:64px;display:grid;place-items:center;background:#eef2ff;border-radius:50%}
+.ex h3{margin:0 0 4px;font-size:19px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mu);font-size:13px;margin:6px 0 12px}
+.exf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900}
+.pill.ok{background:#dcfce7;color:#166534}.pill.dg{background:#fee2e2;color:#991b1b}.pill.wr{background:#fef3c7;color:#92400e}.pill.bl{background:#e0e7ff;color:#3730a3}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#eef2ff;text-align:left;padding:10px 12px;font-size:12px;color:#4338ca}
+td{padding:10px 12px;border-bottom:1px solid var(--ln)}
+.tw{overflow-x:auto;background:#fff;color:var(--tx);border-radius:var(--r)}
+/* exam */
+.exl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1200px;margin:auto;padding:18px 16px 50px}
+.qc{background:#fff;color:var(--tx);border-radius:28px;padding:24px;box-shadow:0 10px 30px #0005}
+.prog{position:relative;height:16px;background:#e0e7ff;border-radius:99px;margin:6px 0 18px}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a29bfe,#00cec9);transition:.3s}
+.prog b{position:absolute;top:-12px;font-size:26px;transform:translateX(-50%);transition:.3s}
+.qt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.qn{font-weight:900;font-size:18px}
+.tag{font-size:12px;font-weight:900;background:#fef3c7;color:#92400e;padding:4px 12px;border-radius:99px}
+.qtext{font-size:19px;line-height:1.7;margin:0 0 14px}
+.qimg{max-width:100%;max-height:340px;display:block;margin:10px auto;border-radius:16px;border:3px solid #e0e7ff;background:#fff}
+.dt{width:auto;max-width:100%;margin:12px auto;border-collapse:separate;border-spacing:0;border:3px solid #a29bfe;border-radius:14px;overflow:hidden}
+.dt th{background:#a29bfe;color:#fff;font-size:14px;text-align:center}
+.dt td{text-align:center;font-size:15px;border-bottom:1px solid #e0e7ff;border-right:1px solid #e0e7ff}
+.dt tr:nth-child(even) td{background:#f5f3ff}
+.hint{font-size:13px;font-weight:800;color:#6c5ce7;background:#f1efff;border-radius:99px;display:inline-block;padding:4px 12px;margin-bottom:10px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid var(--ln);border-radius:20px;padding:10px 14px;color:var(--tx);font-size:17px;transition:.12s}
+.opt:hover{transform:scale(1.01)}
+.lt{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff}
+.lt.A{background:#ff6b6b}.lt.B{background:#4dabf7}.lt.C{background:#51cf66}.lt.D{background:#ffa94d}.lt.E{background:#b197fc}
+.pgk .lt{border-radius:10px}
+.opt.sel{border-color:var(--p);background:#f1efff;box-shadow:0 0 0 4px #a29bfe55}
+.opt.sel::after{content:"✔";margin-left:auto;color:var(--p);font-size:22px}
+.bs{display:flex;gap:10px;align-items:center;justify-content:space-between;border:3px solid var(--ln);border-radius:20px;padding:10px 12px;flex-wrap:wrap}
+.bs .ot{flex:1;min-width:200px;font-size:17px}
+.bs .bb{display:flex;gap:8px}
+.bs button{border:3px solid var(--ln);background:#fff;border-radius:99px;padding:8px 16px;font-weight:900;color:var(--tx)}
+.bs button.t.on{background:var(--ok);border-color:var(--ok);color:#fff}.bs button.f.on{background:var(--dg);border-color:var(--dg);color:#fff}
+.qa{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}
+.qa .g{display:flex;gap:10px;flex-wrap:wrap}
+.sync{font-size:12px;color:var(--mu);margin-top:10px;min-height:16px}
+.nav{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);border-radius:var(--r);padding:16px;height:max-content;position:sticky;top:76px}
+.nav h3{margin:0 0 4px}.nav p{margin:0 0 10px;font-size:12px;opacity:.85}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.num{aspect-ratio:1;border-radius:50%;border:3px solid #ffffff55;background:#ffffff22;font-weight:900;color:#fff;padding:0}
+.num.ans{background:var(--ok);border-color:#bbf7d0}.num.dbt{background:var(--wr);border-color:#fde68a}
+.num.cur{outline:4px solid var(--yl)}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:11px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+/* review */
+.sum{text-align:center;padding:26px 18px}
+.stars{font-size:54px;letter-spacing:6px}
+.big{font-size:72px;font-weight:900;line-height:1;color:var(--p);margin:6px 0}
+.res3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px auto 6px;max-width:520px}
+.res3 div{background:#f5f3ff;border-radius:18px;padding:10px}.res3 b{display:block;font-size:22px}.res3 span{font-size:11px;color:var(--mu);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:0;background:#fff;color:var(--tx);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:900}
+.chip.on{background:var(--yl);color:#3b2a00}
+.rv{background:#fff;color:var(--tx);border-radius:24px;padding:20px;margin-bottom:14px}
+.rvh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.ro{display:flex;gap:10px;align-items:center;border:3px solid var(--ln);border-radius:16px;padding:8px 12px;margin-bottom:8px;flex-wrap:wrap}
+.ro.ok{border-color:#86efac;background:#f0fdf4}.ro.bad{border-color:#fca5a5;background:#fef2f2}
+.ro .ot{flex:1;min-width:160px}
+.ro em{font-style:normal;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:#e5e7eb}
+.ro em.key{background:var(--ok);color:#fff}.ro em.you{background:#1e1b4b;color:#fff}
+.ul{margin-top:12px;background:#eef2ff;border-left:6px solid var(--p);border-radius:14px;padding:12px 14px;line-height:1.65}
+/* misc */
+.loading{position:fixed;inset:0;background:rgba(11,16,38,.7);z-index:100;display:grid;place-items:center;font-size:60px}
+.loading span{animation:bounce 1s infinite}@keyframes bounce{50%{transform:translateY(-20px) rotate(15deg)}}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;color:var(--tx);border-radius:28px;padding:24px;width:min(460px,100%)}
+.modal h3{margin:0 0 10px}.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;right:16px;bottom:16px;background:#fff;color:var(--tx);padding:12px 16px;border-radius:16px;font-size:14px;font-weight:700;z-index:120;max-width:320px;box-shadow:0 10px 30px #0006}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.frm{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:10px;align-items:end}.frm label{margin:0 0 4px}
+@media(max-width:900px){
+ .login{grid-template-columns:1fr}.hero{padding:20px 22px 0}.hero p{display:none}.hero h1{font-size:34px}
+ .exl{grid-template-columns:1fr}.nav{position:static;order:2}.grid{grid-template-columns:1fr}.frm{grid-template-columns:1fr 1fr}
+ .menu{order:3;flex-basis:100%}
+}
+@media(max-width:560px){.who{display:none}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:22px}.qc{padding:16px}.qtext{font-size:17px}.res3{grid-template-columns:repeat(2,1fr)}.ex .ic{font-size:36px;flex-basis:50px;height:50px}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="loading" class="loading"><span>🚀</span></div>
+<div id="app">
+<header id="top" class="top hidden">
+  <div class="brand"><span id="logoTop" style="font-size:30px">🧑‍🚀</span><div><span id="appTop"></span><small id="subTop"></small></div></div>
+  <nav id="menu" class="menu"></nav>
+  <div id="timer" class="timer hidden">00:00:00</div>
+  <span id="who" class="who"></span>
+  <button id="btnOut" class="btn ghost sm" onclick="logout()">Keluar</button>
+</header>
+
+<section id="vLogin" class="login hidden">
+  <div class="hero">
+    <div style="font-size:64px">🚀</div>
+    <h1 id="heroApp">Misi <span>Astronot</span></h1>
+    <p id="heroText">Ayo terbang ke luar angkasa dan selesaikan misi belajarmu!</p>
+    <p id="heroSchool" style="font-weight:900;color:var(--yl)"></p>
+  </div>
+  <div class="lside"><div class="lcard">
+    <div style="font-size:54px;text-align:center;margin-top:-62px">🧑‍🚀</div>
+    <h2>Masuk Pesawat</h2><p>Masukkan username dan password dari gurumu.</p>
+    <label>Username</label><input id="iUser" autocomplete="username" placeholder="Username">
+    <label>Password</label><input id="iPass" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="btn pri block" style="margin-top:18px" onclick="doLogin()">🚀 Lepas Landas</button>
+    <div id="loginErr" class="err"></div>
+  </div></div>
+</section>
+
+<section id="vDash" class="wrap hidden">
+  <div class="hi"><span id="hiAstro"></span><div><h1 id="hello">Halo</h1><p>Pilih misi yang ingin kamu kerjakan hari ini.</p></div></div>
+  <div class="stats">
+    <div class="stat"><span>MISI TERSEDIA</span><b id="stA">0</b></div>
+    <div class="stat"><span>MISI SELESAI</span><b id="stD">0</b></div>
+    <div class="stat"><span>⭐ BINTANG</span><b id="stR">0</b></div>
+  </div>
+  <div class="sec">🪐 Daftar Misi</div>
+  <div id="examGrid" class="grid"></div>
+</section>
+
+<section id="vHist" class="wrap hidden">
+  <div class="hi"><h1>📜 Riwayat Misi</h1></div>
+  <div class="tw" style="margin-top:16px"><table><thead><tr><th>WAKTU</th><th>MISI</th><th>NILAI</th><th>B / S / K</th><th>BINTANG</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+</section>
+
+<section id="vExam" class="hidden">
+  <div class="exl">
+    <div class="qc">
+      <div class="prog"><i id="progI"></i><b id="progR">🚀</b></div>
+      <div class="qt"><div><div class="qn" id="qNo">Soal 1</div><div style="font-size:12px;color:var(--mu)" id="examName"></div></div><span class="tag" id="qKat"></span></div>
+      <div id="qText" class="qtext"></div>
+      <div id="hintT"></div>
+      <div id="opts" class="opts"></div>
+      <div class="qa">
+        <div class="g"><button class="btn ghost" onclick="prevQ()">← Kembali</button><button id="btnDbt" class="btn wr" onclick="toggleDbt()">☆ Ragu-ragu</button></div>
+        <div class="g"><button class="btn pri" onclick="nextQ()">Lanjut →</button></div>
+      </div>
+      <div id="sync" class="sync"></div>
+    </div>
+    <aside class="nav">
+      <h3>🗺️ Peta Soal</h3><p id="navInfo"></p>
+      <div id="nums" class="nums"></div>
+      <div class="leg"><span><i class="dot" style="background:#22c55e"></i>Sudah</span><span><i class="dot" style="background:#f59e0b"></i>Ragu</span><span><i class="dot" style="background:#ffffff44"></i>Belum</span></div>
+      <button class="btn dg block" onclick="askFinish()">🏁 Selesai</button>
+    </aside>
+  </div>
+</section>
+
+<section id="vReview" class="wrap hidden">
+  <div id="sumCard" class="card sum">
+    <div id="rkicker" style="font-weight:900;color:var(--mu)"></div>
+    <div id="rUjian" style="font-size:20px;font-weight:900"></div>
+    <div id="rStars" class="stars"></div>
+    <div class="big" id="rSkor">0</div>
+    <div id="rMsg" style="font-weight:800;margin:6px 0"></div>
+    <div id="rStatus"></div>
+    <div class="res3"><div><b id="rB">0</b><span>BENAR</span></div><div><b id="rS">0</b><span>SALAH</span></div><div><b id="rK">0</b><span>KOSONG</span></div><div><b id="rD">0</b><span>MENIT</span></div></div>
+    <div style="margin-top:20px"><button class="btn pri" onclick="backFromReview()">← Kembali</button></div>
+  </div>
+  <div id="pemb">
+    <div class="sec" style="display:flex;justify-content:space-between;align-items:center"><span id="pembTitle">Pembahasan</span><button class="btn ghost sm" onclick="backFromReview()">← Kembali</button></div>
+    <div class="chips" id="chips"></div><div id="items"></div>
+  </div>
+</section>
+
+<section id="vOp" class="wrap hidden">
+  <div class="hi"><h1>🛠️ Panel Guru</h1></div>
+  <div class="tabs"><button id="tabH" class="chip on" onclick="opTab('h')">Hasil</button><button id="tabU" class="chip" onclick="opTab('u')">Kelola Siswa</button><button class="chip" onclick="loadOp()">↻ Muat ulang</button></div>
+  <div id="opH">
+    <input id="opSearch" placeholder="Cari nama / username / misi…" oninput="renderOpHasil()" style="max-width:340px;margin-bottom:12px">
+    <div class="tw"><table><thead><tr><th>WAKTU</th><th>NAMA</th><th>USERNAME</th><th>MISI</th><th>NILAI</th><th>B/S/K</th><th>STATUS</th><th></th></tr></thead><tbody id="opHasil"></tbody></table></div>
+  </div>
+  <div id="opU" class="hidden">
+    <div class="card" style="margin-bottom:14px"><b>Tambah / ubah akun</b>
+      <p style="font-size:12px;color:var(--mu);margin:4px 0 10px">Untuk mengubah akun, isi username yang sama. Password kosong = tidak diubah. Kelompok dipakai untuk memilah soal (kolom UNTUK di DAFTAR_UJIAN).</p>
+      <div class="frm">
+        <div><label>Nama</label><input id="uN"></div><div><label>Username</label><input id="uU"></div>
+        <div><label>Password</label><input id="uP"></div><div><label>Kelompok</label><input id="uG" placeholder="A / B"></div>
+        <div><label>Status</label><select id="uS"><option>PESERTA</option><option>OPERATOR</option><option>NONAKTIF</option></select></div>
+        <button class="btn pri" onclick="opSaveUser()">Simpan</button>
+      </div></div>
+    <div class="tw"><table><thead><tr><th>NAMA</th><th>USERNAME</th><th>KELOMPOK</th><th>STATUS</th><th></th></tr></thead><tbody id="opUsers"></tbody></table></div>
+  </div>
+</section>
+</div>
+
+<div id="mbg" class="mbg hidden"><div class="modal"><h3 id="mT"></h3><div id="mB"></div><div class="mbtns" id="mBtn"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// >>> URL Web App Apps Script (berakhiran /exec)
+const API_URL='https://script.google.com/macros/s/AKfycbz03Oie0oHw-UkSiozs-Wcu_bDPP6q7AjTKGDHSX9YeGd5CNmxs7o21niAex8ZFnKLA/exec';
+const S={c:{},dirty:{},inflight:false,flushT:null,beat:null,tab:'home',token:'',user:null,exams:[],sess:null,qs:[],ans:{},cur:0,timer:null,offset:0,deadline:0,submitting:false,rev:null,filter:'ALL',from:'dash',op:null};
+const $=id=>document.getElementById(id);
+const ASTRO='<svg viewBox="0 0 120 160"><rect x="22" y="60" width="76" height="60" rx="14" fill="#94a3b8"/><rect x="30" y="64" width="60" height="64" rx="18" fill="#fff"/><rect x="50" y="88" width="20" height="14" rx="4" fill="#38bdf8"/><circle cx="60" cy="110" r="3" fill="#ff6b6b"/><rect x="6" y="72" width="34" height="15" rx="7" fill="#fff" transform="rotate(-30 22 80)"/><rect x="80" y="72" width="34" height="15" rx="7" fill="#fff" transform="rotate(30 98 80)"/><circle cx="10" cy="62" r="8" fill="#ffa94d"/><circle cx="110" cy="62" r="8" fill="#ffa94d"/><rect x="36" y="122" width="20" height="26" rx="9" fill="#fff"/><rect x="64" y="122" width="20" height="26" rx="9" fill="#fff"/><rect x="33" y="144" width="26" height="12" rx="6" fill="#ff6b6b"/><rect x="61" y="144" width="26" height="12" rx="6" fill="#ff6b6b"/><circle cx="60" cy="42" r="35" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="60" cy="43" rx="25" ry="21" fill="#1e3a8a"/><ellipse cx="51" cy="34" rx="8" ry="5" fill="#93c5fd" opacity=".85"/><path d="M50 52q10 8 20 0" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+
+/* ---------- util ---------- */
+function gas(fn,...a){
+  if(!/^https:\/\/script\.google\.com\//.test(API_URL))return Promise.reject(new Error('API_URL belum diisi.'));
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a}),redirect:'follow'})
+    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Terjadi kesalahan.');return j.data;})
+    .catch(e=>{if(e instanceof TypeError)throw new Error('Tidak bisa terhubung ke server. Periksa internet.');throw e;});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+// URL gambar: link Google Drive (dibagikan "Siapa saja dengan link"), https://..., atau path relatif di repo GitHub (mis. img/soal1.png)
+function imgUrl(u){u=String(u).trim();const m=u.match(/\/d\/([-\w]{20,})|[?&]id=([-\w]{20,})/);
+  if(/^https?:\/\/(drive|docs)\.google\.com/.test(u)&&m)return 'https://drive.google.com/thumbnail?id='+(m[1]||m[2])+'&sz=w1000';
+  if(/^https?:\/\//.test(u))return u;return /^[\w\-./ %]+$/.test(u)?u:'';}
+function imgTag(u){const s=imgUrl(u);return s?'<img class="qimg" referrerpolicy="no-referrer" loading="lazy" src="'+esc(s)+'" alt="gambar">':'';}
+// teks biasa; [img:URL] bisa disisipkan di soal maupun pilihan jawaban
+function fmt(s){return String(s==null?'':s).split(/(\[img:[^\]\s]+\])/).map(t=>{const m=t.match(/^\[img:([^\]\s]+)\]$/);return m?imgTag(m[1]):esc(t).replace(/\n/g,'<br>');}).join('');}
+function gambarHtml(g){return String(g||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).map(imgTag).join('');}
+// tabel: baris = enter, kolom dipisah |, baris pertama = judul kolom
+function tabelHtml(t){const r=String(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!r.length)return '';
+  const c=x=>x.split('|').map(y=>fmt(y.trim()));
+  return '<div style="overflow-x:auto"><table class="dt"><thead><tr>'+c(r[0]).map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.slice(1).map(l=>'<tr>'+c(l).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+function dt(ms){return ms?new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ms)):'—';}
+function hms(s){return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');}
+function load(v){$('loading').classList.toggle('hidden',!v);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3400);}
+function store(k,v){try{if(v===null)localStorage.removeItem(k);else if(v!==undefined)localStorage.setItem(k,v);else return localStorage.getItem(k);}catch(e){}return '';}
+function modal(title,html,btns){$('mT').textContent=title;$('mB').innerHTML=html;const b=$('mBtn');b.innerHTML='';
+  btns.forEach(x=>{const e=document.createElement('button');e.className='btn '+(x.cls||'ghost');e.textContent=x.t;e.onclick=()=>{$('mbg').classList.add('hidden');x.fn&&x.fn();};b.appendChild(e);});
+  $('mbg').classList.remove('hidden');}
+const isBS=t=>t==='BS'||t==='SESUAI';
+const stars=n=>n>=85?3:n>=70?2:n>=40?1:0;
+const VIEWS=['vLogin','vDash','vHist','vExam','vReview','vOp'];
+const TAB={vDash:'home',vHist:'riwayat',vOp:'op'};
+function show(v){
+  VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v));
+  $('top').classList.toggle('hidden',v==='vLogin');$('timer').classList.toggle('hidden',v!=='vExam');
+  $('btnOut').classList.toggle('hidden',v==='vExam');$('menu').classList.toggle('hidden',v==='vExam');
+  if(TAB[v])S.tab=TAB[v];renderMenu();$('who').textContent=S.user?S.user.nama:'';window.scrollTo(0,0);
+}
+function renderMenu(){const t=[['home','🏠 Beranda'],['riwayat','📜 Riwayat']];if(S.user&&S.user.role==='OPERATOR')t.push(['op','🛠️ Panel Guru']);
+  $('menu').innerHTML=t.map(x=>`<a class="${S.tab===x[0]?'on':''}" onclick="goTab('${x[0]}')">${x[1]}</a>`).join('');}
+function goTab(k){({home:loadDash,riwayat:loadRiwayat,op:loadOp})[k]();}
+
+/* ---------- langit: bintang, astronot terbang, planet ---------- */
+(function sky(){
+  const s=$('sky');let h='';
+  for(let i=0;i<110;i++){const z=Math.random()*3+1;h+=`<i class="st" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s"></i>`;}
+  h+=`<div class="fly" style="width:130px;top:14%;animation-duration:28s">${ASTRO}</div>`;
+  h+=`<div class="fly" style="width:78px;top:62%;animation-duration:40s;animation-delay:-14s">${ASTRO}</div>`;
+  h+=`<div class="fly" style="width:60px;top:38%;animation-duration:22s;animation-delay:-6s;font-size:52px">🚀</div>`;
+  h+=`<div class="pl" style="right:6%;top:10%;font-size:90px">🪐</div><div class="pl" style="left:4%;bottom:8%;font-size:64px;animation-delay:-3s">🌕</div><div class="pl" style="right:16%;bottom:12%;font-size:44px;animation-delay:-5s">☄️</div>`;
+  h+=`<i class="shoot" style="left:15%;top:8%"></i><i class="shoot" style="left:55%;top:4%;animation-delay:3.5s"></i>`;
+  s.innerHTML=h;
+})();
+$('hiAstro').innerHTML=ASTRO;
+
+/* ---------- boot & auth ---------- */
+function applyBrand(i){
+  $('appTop').textContent=i.app;$('subTop').textContent=i.sekolah||i.sub;document.title=i.app;
+  $('heroApp').textContent=i.app;$('heroSchool').textContent=[i.sekolah,i.sub].filter(Boolean).join(' • ');
+  if(i.sambutan)$('heroText').textContent=i.sambutan;
+  if(i.logo)$('logoTop').innerHTML='<img src="'+esc(i.logo)+'" alt="logo" style="width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain">';
+}
+async function boot(){
+  try{
+    applyBrand(await gas('getInfo'));
+    const t=store('cat_token');
+    if(t){try{S.token=t;S.user=await gas('checkSession',t);await afterLogin();}catch(e){S.token='';store('cat_token',null);show('vLogin');}}
+    else show('vLogin');
+  }catch(e){show('vLogin');$('loginErr').textContent=e.message;}
+  finally{load(false);}
+}
+async function doLogin(){
+  const u=$('iUser').value.trim(),p=$('iPass').value;$('loginErr').textContent='';
+  if(!u||!p){$('loginErr').textContent='Username dan password wajib diisi.';return;}
+  load(true);
+  try{const r=await gas('login',u,p);S.token=r.token;S.user=r.user;S.c={};store('cat_token',r.token);$('iPass').value='';
+    if(r.dash)S.c.dash={t:Date.now(),d:r.dash};await afterLogin();}
+  catch(e){if(/dipakai/i.test(e.message)){modal('⚠ Akun sedang dipakai',esc(e.message),[{t:'Mengerti',cls:'pri'}]);}else $('loginErr').textContent=e.message;}
+  finally{load(false);}
+}
+async function afterLogin(){startBeat();if(S.user.role==='OPERATOR')await loadOp();else await loadDash();}
+function startBeat(){clearInterval(S.beat);S.beat=setInterval(()=>{if(S.token)gas('ping',S.token).catch(e=>{if(/login|dipakai/i.test(e.message))forceOut(e.message);});},60000);}
+function forceOut(msg){if(!S.token)return;clearInterval(S.beat);clearInterval(S.timer);clearTimeout(S.flushT);store('cat_token',null);S.token='';S.user=null;S.sess=null;S.c={};show('vLogin');modal('Sesi berakhir',esc(msg||'Silakan masuk lagi.'),[{t:'OK',cls:'pri'}]);}
+function logout(){gas('logout',S.token).catch(()=>{});clearInterval(S.beat);clearTimeout(S.flushT);clearInterval(S.timer);store('cat_token',null);S.token='';S.user=null;S.c={};show('vLogin');}
+const FRESH={dash:20000,hist:30000};
+async function swr(key,fetcher,render,view,force){
+  const c=S.c[key];
+  if(c&&!force){render(c.d);show(view);if(Date.now()-c.t<FRESH[key])return;
+    try{const d=await fetcher();S.c[key]={t:Date.now(),d:d};if(!$(view).classList.contains('hidden'))render(d);}catch(e){}return;}
+  load(true);
+  try{const d=await fetcher();S.c[key]={t:Date.now(),d:d};render(d);show(view);}
+  catch(e){toast(e.message);if(/login/i.test(e.message))logout();}
+  finally{load(false);}
+}
+
+/* ---------- dashboard ---------- */
+const IKON=['🪐','🌍','🌙','☄️','⭐','🛸','🌞','🔭'];
+function loadDash(force){return swr('dash',()=>gas('getDashboard',S.token),renderDash,'vDash',force===true);}
+function renderDash(r){
+  S.user=r.user;S.exams=r.exams;S.from='dash';
+  $('hello').textContent='Halo, '+r.user.nama+'! 👋';
+  $('stA').textContent=r.exams.length;$('stD').textContent=r.exams.filter(e=>e.percobaan>0).length;
+  $('stR').textContent=r.exams.reduce((a,e)=>a+(e.terbaik!=null?stars(e.terbaik):0),0);
+  $('examGrid').innerHTML=r.exams.map(examCard).join('')||'<div class="card">Belum ada misi untukmu. Tunggu gurumu ya! 🌌</div>';
+}
+function examCard(e,i){
+  const last=e.terakhir?`<span class="pill ${e.terakhir.lulus?'ok':'dg'}">Terakhir ${e.terakhir.skor}</span>`:'<span class="pill bl">Belum dikerjakan</span>';
+  const run=e.berjalan?` <span class="pill wr">Berjalan • sisa ${Math.ceil(e.sisa/60)} mnt</span>`:'';
+  const b=[`<button class="btn ghost sm" onclick="openPemb(${i})">📖 Pembahasan</button>`];
+  if(e.berjalan)b.push(`<button class="btn ok" onclick="askStart(${i},'lanjut')">▶ Lanjut</button>`);
+  if(e.bisaMulai)b.push(`<button class="btn pri" onclick="askStart(${i},'baru')">🚀 Mulai</button>`);
+  else if(!e.berjalan)b.push('<button class="btn ghost" disabled>Sudah selesai</button>');
+  return `<article class="card ex"><div class="ic">${esc(e.ikon||IKON[i%IKON.length])}</div><div style="flex:1"><h3>${esc(e.nama)}</h3>
+    <div class="meta"><span>⏱ ${e.durasi} menit</span><span>📝 ${e.jumlah} soal</span><span>🎯 Lulus ≥ ${e.kkm}</span>${e.terbaik!=null?`<span>🏆 Terbaik ${e.terbaik} ${'⭐'.repeat(stars(e.terbaik))}</span>`:''}</div>
+    <div class="exf"><div>${last}${run}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${b.join('')}</div></div></div></article>`;
+}
+function askStart(i,mode){
+  const e=S.exams[i];let info,btn;
+  if(mode==='lanjut'){info='Jawabanmu sudah tersimpan. Waktu terus berjalan (sisa sekitar <b>'+Math.ceil(e.sisa/60)+' menit</b>).';btn='Lanjut';}
+  else if(e.berjalan){info='<span style="color:var(--dg)"><b>Perhatian:</b> kamu masih punya misi yang belum selesai. Mulai baru akan <b>membuang jawaban lama</b>.</span>';btn='Mulai dari Awal';}
+  else{info='Waktu mulai berjalan setelah kamu menekan <b>Mulai</b>. Jawaban tersimpan otomatis.';btn='Mulai';}
+  modal(e.nama,`<p style="margin:0 0 10px">⏱ <b>${e.durasi} menit</b> • 📝 <b>${e.jumlah} soal</b></p><p style="margin:0">${info}</p>`,[{t:'Batal'},{t:btn,cls:mode==='lanjut'?'ok':'pri',fn:()=>beginExam(i,mode)}]);
+}
+
+/* ---------- ujian ---------- */
+async function beginExam(i,mode){
+  load(true);
+  try{const r=await gas('startExam',S.token,S.exams[i].nama,mode);
+    S.sess=r;S.qs=r.questions;S.ans=r.answers||{};S.cur=0;S.deadline=r.deadline;S.offset=r.now-Date.now();S.submitting=false;S.dirty={};S.inflight=false;clearTimeout(S.flushT);delete S.c.dash;delete S.c.hist;
+    $('examName').textContent=r.exam.nama;show('vExam');renderQ();renderNav();startTimer();}
+  catch(e){toast(e.message);}finally{load(false);}
+}
+function startTimer(){clearInterval(S.timer);
+  const tick=()=>{const left=Math.max(0,Math.floor((S.deadline-(Date.now()+S.offset))/1000));
+    $('timer').textContent=hms(left);$('timer').classList.toggle('warn',left<=300);
+    if(left<=0){clearInterval(S.timer);toast('Waktu habis. Jawaban dikirim otomatis.');finish(true);}};
+  tick();S.timer=setInterval(tick,500);}
+const cq=()=>S.qs[S.cur];
+const getA=q=>S.ans[q.id]||{j:'',r:false};
+function isAns(q){const a=S.ans[q.id];if(!a||!a.j)return false;if(isBS(q.tipe)){const x=a.j.split(',');return x.length===Object.keys(q.opsi).length&&x.indexOf('-')<0&&x.indexOf('')<0;}return true;}
+function bsArr(q){const n=Object.keys(q.opsi).length,a=getA(q).j.split(',');return Array.from({length:n},(_,i)=>a[i]&&a[i]!==''?a[i]:'-');}
+function renderQ(){
+  const q=cq();if(!q)return;const a=getA(q),K=Object.keys(q.opsi);
+  $('qNo').textContent='Soal '+(S.cur+1)+' dari '+S.qs.length;$('qKat').textContent=q.kat;
+  $('qText').innerHTML=fmt(q.soal)+gambarHtml(q.gambar)+tabelHtml(q.tabel);
+  const pr=Math.round((S.cur+1)/S.qs.length*100);$('progI').style.width=pr+'%';$('progR').style.left=Math.min(96,Math.max(3,pr))+'%';
+  $('hintT').innerHTML='<span class="hint">'+(q.tipe==='PGK'?'☑ Pilih SEMUA jawaban yang benar':isBS(q.tipe)?'👉 Tentukan tiap pernyataan':'👆 Pilih satu jawaban')+'</span>';
+  if(isBS(q.tipe)){const L=q.tipe==='SESUAI'?['Sesuai','Tidak sesuai']:['Benar','Salah'],v=bsArr(q);
+    $('opts').innerHTML=K.map((k,i)=>`<div class="bs"><span class="ot">${fmt(q.opsi[k])}</span><span class="bb"><button class="t ${v[i]==='B'?'on':''}" onclick="pickBS(${i},'B')">${L[0]}</button><button class="f ${v[i]==='S'?'on':''}" onclick="pickBS(${i},'S')">${L[1]}</button></span></div>`).join('');
+  }else{const sel=a.j?a.j.split(','):[];
+    $('opts').innerHTML=K.map(k=>`<button class="opt ${q.tipe==='PGK'?'pgk':''} ${sel.indexOf(k)>=0?'sel':''}" onclick="pick('${k}')"><span class="lt ${k}">${k}</span><span class="ot">${fmt(q.opsi[k])}</span></button>`).join('');}
+  $('btnDbt').textContent=a.r?'★ Ragu':'☆ Ragu-ragu';
+}
+function renderNav(){
+  $('nums').innerHTML=S.qs.map((q,i)=>{const a=S.ans[q.id]||{};return `<button class="num ${a.r?'dbt':(isAns(q)?'ans':'')} ${i===S.cur?'cur':''}" onclick="goQ(${i})">${i+1}</button>`;}).join('');
+  $('navInfo').textContent='Terjawab '+S.qs.filter(isAns).length+' dari '+S.qs.length+' soal';
+}
+function setJ(q,j){const a=getA(q);S.ans[q.id]={j:j,r:a.r};renderQ();renderNav();saveQ(q.id);}
+function pick(k){const q=cq(),a=getA(q);
+  if(q.tipe==='PGK'){const s=a.j?a.j.split(','):[],i=s.indexOf(k);i>=0?s.splice(i,1):s.push(k);setJ(q,s.sort().join(','));}
+  else setJ(q,a.j===k?'':k);}
+function pickBS(i,v){const q=cq(),arr=bsArr(q);arr[i]=arr[i]===v?'-':v;setJ(q,arr.every(x=>x==='-')?'':arr.join(','));}
+function toggleDbt(){const q=cq(),a=getA(q);S.ans[q.id]={j:a.j,r:!a.r};renderQ();renderNav();saveQ(q.id);}
+function saveQ(id){S.dirty[id]=1;$('sync').textContent='Menyimpan…';clearTimeout(S.flushT);S.flushT=setTimeout(flush,900);}
+async function flush(){
+  S.flushT=null;if(S.inflight||!S.sess)return;const ids=Object.keys(S.dirty);if(!ids.length)return;S.inflight=true;
+  const batch={};ids.forEach(id=>{batch[id]=S.ans[id]||{j:'',r:false};delete S.dirty[id];});
+  try{await gas('saveAnswers',S.token,S.sess.sessionId,batch);$('sync').textContent='Tersimpan otomatis ✓';}
+  catch(e){ids.forEach(id=>S.dirty[id]=1);$('sync').textContent='⚠ Belum tersimpan ('+e.message+'). Dicoba lagi otomatis.';clearTimeout(S.flushT);S.flushT=setTimeout(flush,5000);}
+  finally{S.inflight=false;if(Object.keys(S.dirty).length&&!S.flushT)S.flushT=setTimeout(flush,300);}
+}
+function goQ(i){S.cur=i;renderQ();renderNav();window.scrollTo(0,0);}
+function prevQ(){if(S.cur>0)goQ(S.cur-1);}
+function nextQ(){
+  if(S.cur<S.qs.length-1){goQ(S.cur+1);return;}
+  const kosong=[];S.qs.forEach((q,i)=>{if(!isAns(q))kosong.push(i);});
+  if(kosong.length){const t=kosong.find(i=>i!==S.cur);if(t===undefined){toast('Soal ini belum dijawab. Jawab dulu ya!');return;}toast('Masih ada '+kosong.length+' soal belum dijawab. Pindah ke soal '+(t+1)+'.');goQ(t);return;}
+  askFinish();
+}
+function askFinish(){
+  const n=S.qs.length,a=S.qs.filter(isAns).length,r=S.qs.filter(q=>getA(q).r).length;
+  modal('Sudah selesai?',`<p style="margin:0">Terjawab <b>${a}</b> • Belum <b>${n-a}</b> • Ragu <b>${r}</b></p><p style="margin:10px 0 0;color:var(--dg)">Setelah dikirim, jawaban tidak bisa diubah.</p>`,[{t:'Cek lagi'},{t:'Ya, Kirim',cls:'dg',fn:()=>finish(false)}]);
+}
+async function finish(auto){
+  if(S.submitting||!S.sess)return;S.submitting=true;clearInterval(S.timer);load(true);
+  try{clearTimeout(S.flushT);const t0=Date.now();while(S.inflight&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,100));
+    const r=await gas('submitExam',S.token,S.sess.sessionId,S.ans);S.sess=null;S.dirty={};S.from='dash';delete S.c.dash;delete S.c.hist;showReview(r,true);}
+  catch(e){S.submitting=false;toast(e.message);if(S.sess)startTimer();}finally{load(false);}
+}
+document.addEventListener('keydown',e=>{
+  if(!$('vLogin').classList.contains('hidden')&&e.key==='Enter'){doLogin();return;}
+  if($('vExam').classList.contains('hidden')||!$('mbg').classList.contains('hidden'))return;
+  const k=e.key.toUpperCase(),q=cq();
+  if(q&&!isBS(q.tipe)&&'ABCDE'.includes(k)&&k.length===1&&q.opsi[k]!==undefined)pick(k);
+  else if(e.key==='ArrowRight')nextQ();else if(e.key==='ArrowLeft')prevQ();
+});
+
+/* ---------- hasil & pembahasan ---------- */
+async function openPemb(i){load(true);try{const r=await gas('getPembahasanUjian',S.token,S.exams[i].nama);S.from='dash';showReview(r,false);}catch(e){toast(e.message);}finally{load(false);}}
+async function openReview(id,from){load(true);try{const r=await gas('getReview',S.token,id);S.from=from||'dash';showReview(r,false);}catch(e){toast(e.message);}finally{load(false);}}
+function showReview(r,fresh){
+  S.rev=r;S.filter='ALL';const kunci=r.mode==='KUNCI';
+  $('sumCard').classList.toggle('hidden',kunci);$('chips').classList.toggle('hidden',kunci);
+  $('pembTitle').textContent=kunci?'Pembahasan '+r.ujian+' • Kunci jawaban':'Pembahasan';
+  if(kunci){$('pemb').classList.remove('hidden');renderItems();show('vReview');return;}
+  const n=stars(r.skor);
+  $('rkicker').textContent=fresh?'MISI SELESAI! 🎉':'HASIL MISI'+(r.nama&&S.user.role==='OPERATOR'?' • '+r.nama.toUpperCase():'');
+  $('rUjian').textContent=r.ujian;$('rStars').textContent='⭐'.repeat(n)+'☆'.repeat(3-n);$('rSkor').textContent=r.skor;
+  $('rMsg').textContent=n===3?'Hebat sekali, astronot! 🌟':n===2?'Bagus! Sedikit lagi bintang tiga. 🚀':'Ayo semangat, coba lagi ya! 💪';
+  $('rStatus').innerHTML=`<span class="pill ${r.lulus?'ok':'dg'}" style="font-size:14px;padding:7px 18px">${r.lulus?'LULUS':'BELUM LULUS'} (minimal ${r.kkm})</span>`;
+  $('rB').textContent=r.benar;$('rS').textContent=r.salah;$('rK').textContent=r.kosong;$('rD').textContent=r.durasi;
+  $('pemb').classList.toggle('hidden',!r.pembahasan||!r.items.length);renderItems();show('vReview');
+}
+function renderItems(){
+  const r=S.rev,c={ALL:r.items.length,SALAH:0,BENAR:0,KOSONG:0,RAGU:0};
+  r.items.forEach(i=>{if(c[i.st]!==undefined)c[i.st]++;if(i.ragu)c.RAGU++;});
+  const lab={ALL:'Semua',SALAH:'Salah',BENAR:'Benar',KOSONG:'Kosong',RAGU:'Ragu'};
+  $('chips').innerHTML=Object.keys(lab).map(k=>`<button class="chip ${S.filter===k?'on':''}" onclick="setFilter('${k}')">${lab[k]} (${c[k]})</button>`).join('');
+  const list=r.items.filter(i=>S.filter==='ALL'||(S.filter==='RAGU'?i.ragu:i.st===S.filter));
+  $('items').innerHTML=list.map(itemHtml).join('')||'<div class="card" style="text-align:center">Tidak ada soal di filter ini.</div>';
+}
+function setFilter(k){S.filter=k;renderItems();}
+function itemHtml(it){
+  const none=it.st==='NONE',stT={BENAR:'Benar ✔',SALAH:'Salah ✘',KOSONG:'Tidak dijawab'}[it.st],stC={BENAR:'ok',SALAH:'dg',KOSONG:'wr'}[it.st];
+  const K=Object.keys(it.opsi);let opts;
+  if(isBS(it.tipe)){const L=it.tipe==='SESUAI'?{B:'Sesuai',S:'Tidak sesuai'}:{B:'Benar',S:'Salah'},ja=(it.jawab||'').split(',');
+    opts=K.map((k,i)=>{const ky=it.kunci[i],jw=ja[i]&&ja[i]!=='-'?ja[i]:'',okk=!none&&jw===ky;
+      return `<div class="ro ${none?'':(okk?'ok':'bad')}"><span class="ot">${fmt(it.opsi[k])}</span><em class="key">Kunci: ${L[ky]||'-'}</em>${none?'':`<em class="you">Jawabanmu: ${jw?L[jw]:'kosong'}</em>`}</div>`;}).join('');
+  }else{const ja=it.jawab?it.jawab.split(','):[];
+    opts=K.map(k=>{const ok=it.kunci.indexOf(k)>=0,pick=ja.indexOf(k)>=0;
+      return `<div class="ro ${ok?'ok':''} ${pick&&!ok?'bad':''}"><span class="lt ${k}">${k}</span><span class="ot">${fmt(it.opsi[k])}</span>${pick?'<em class="you">Jawabanmu</em>':''}${ok?'<em class="key">Kunci</em>':''}</div>`;}).join('');}
+  return `<div class="rv"><div class="rvh"><b>No. ${it.no}</b><span class="tag">${esc(it.kat)}</span>${none?'':`<span class="pill ${stC}">${stT}</span>`}${it.ragu?'<span class="pill wr">Ragu</span>':''}</div>
+    <div class="qtext" style="font-size:17px">${fmt(it.soal)}${gambarHtml(it.gambar)}${tabelHtml(it.tabel)}</div>${opts}
+    <div class="ul"><b>💡 Pembahasan</b><br>${it.ulasan?fmt(it.ulasan):'<i style="color:var(--mu)">Belum ada pembahasan.</i>'}</div></div>`;
+}
+function backFromReview(){if(S.from==='op'&&S.user.role==='OPERATOR')return loadOp();if(S.from==='riwayat')return loadRiwayat();return loadDash();}
+
+/* ---------- riwayat ---------- */
+function loadRiwayat(force){return swr('hist',()=>gas('getRiwayat',S.token),renderRiwayat,'vHist',force===true);}
+function renderRiwayat(r){S.from='riwayat';
+  $('hist').innerHTML=r.map(h=>`<tr><td>${dt(h.waktu)}</td><td><b>${esc(h.ujian)}</b></td><td><b>${h.skor}</b> <span class="pill ${h.lulus?'ok':'dg'}">${h.lulus?'LULUS':'BELUM'}</span></td><td>${h.benar} / ${h.salah} / ${h.kosong}</td><td>${'⭐'.repeat(stars(h.skor))||'—'}</td><td><button class="btn ghost sm" onclick="openReview('${esc(h.id)}','riwayat')">Pembahasan</button></td></tr>`).join('')
+    ||'<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:24px">Belum ada riwayat.</td></tr>';}
+
+/* ---------- guru / operator ---------- */
+async function loadOp(){load(true);try{S.op=await gas('opData',S.token);S.from='op';renderOpHasil();renderOpUsers();show('vOp');}catch(e){toast(e.message);}finally{load(false);}}
+function opTab(t){$('opH').classList.toggle('hidden',t!=='h');$('opU').classList.toggle('hidden',t!=='u');$('tabH').classList.toggle('on',t==='h');$('tabU').classList.toggle('on',t==='u');}
+function renderOpHasil(){
+  const q=$('opSearch').value.trim().toLowerCase();
+  $('opHasil').innerHTML=S.op.hasil.filter(h=>!q||(h.nama+' '+h.u+' '+h.ujian).toLowerCase().includes(q)).map(h=>`<tr><td>${dt(h.waktu)}</td><td><b>${esc(h.nama)}</b></td><td>${esc(h.u)}</td><td>${esc(h.ujian)}</td><td><b>${h.skor}</b></td><td>${h.benar}/${h.salah}/${h.kosong}</td><td><span class="pill ${h.status==='LULUS'?'ok':'dg'}">${esc(h.status)}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" onclick="openReview('${esc(h.id)}','op')">Detail</button> <button class="btn dg sm" onclick="opDel('${esc(h.id)}')">Hapus</button></td></tr>`).join('')
+    ||'<tr><td colspan="8" style="text-align:center;color:var(--mu);padding:24px">Belum ada data.</td></tr>';}
+function opDel(id){const h=S.op.hasil.find(x=>x.id===id)||{nama:''};
+  modal('Hapus hasil?','Hasil <b>'+esc(h.nama)+'</b> akan dihapus dari sheet HASIL_UJIAN.',[{t:'Batal'},{t:'Hapus',cls:'dg',fn:async()=>{load(true);try{await gas('opHapusHasil',S.token,id);await loadOp();toast('Hasil dihapus.');}catch(e){toast(e.message);}finally{load(false);}}}]);}
+function renderOpUsers(){
+  $('opUsers').innerHTML=S.op.users.map((u,i)=>`<tr><td><b>${esc(u.nama)}</b></td><td>${esc(u.u)}</td><td>${esc(u.g)||'—'}</td><td><span class="pill ${u.status==='PESERTA'?'bl':(u.status==='OPERATOR'?'ok':'wr')}">${esc(u.status)}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" onclick="opEdit(${i})">Ubah</button> <button class="btn wr sm" onclick="opKick(${i})">Keluarkan</button></td></tr>`).join('');}
+async function opKick(i){const u=S.op.users[i];load(true);try{await gas('opPaksaKeluar',S.token,u.u);toast('Akun '+u.u+' dikeluarkan.');}catch(e){toast(e.message);}finally{load(false);}}
+function opEdit(i){const u=S.op.users[i];$('uN').value=u.nama;$('uU').value=u.u;$('uP').value='';$('uG').value=u.g;$('uS').value=u.status;window.scrollTo({top:0,behavior:'smooth'});}
+async function opSaveUser(){load(true);
+  try{await gas('opSimpanUser',S.token,{nama:$('uN').value,u:$('uU').value,pw:$('uP').value,g:$('uG').value,status:$('uS').value});
+    ['uN','uU','uP','uG'].forEach(x=>$(x).value='');await loadOp();opTab('u');toast('Akun tersimpan.');}
+  catch(e){toast(e.message);}finally{load(false);}}
+
+window.addEventListener('DOMContentLoaded',boot);
+window.addEventListener('beforeunload',e=>{if(S.sess&&!$('vExam').classList.contains('hidden')){e.preventDefault();e.returnValue='';}});
+</script>
+</body>
+</html>
