@@ -162,6 +162,12 @@ td{padding:10px 12px;border-bottom:1px solid var(--ln)}
 .shine{animation:spin 6s linear infinite;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
 .lg{display:inline-block;flex:0 0 auto;border-radius:50%;overflow:hidden;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .lg img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.qside{display:flex;gap:18px;align-items:flex-start}.qside .qm{flex:0 0 42%;max-width:42%}.qside .qtx{flex:1;min-width:0}.qside .qimg{margin:0 auto}
+.qm .dt{margin:0 auto}
+@media(max-width:700px){.qside{flex-direction:column}.qside .qm{flex:none;max-width:100%;width:100%}}
+.opt .qimg,.ro .qimg,.bs .qimg{max-height:150px;margin:4px 0}
+.ans{font-size:18px;width:100%;border:3px solid #a29bfe;border-radius:18px;padding:14px;font-family:inherit;background:#faf9ff;color:var(--tx)}
+textarea.ans{resize:vertical;line-height:1.6}
 </style>
 </head>
 <body>
@@ -286,7 +292,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--ln)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // >>> URL Web App Apps Script (berakhiran /exec)
-const API_URL='https://script.google.com/macros/s/AKfycbzcuc_IGUWv1lcrB2aL_wZG3tYyRwPk4Ww6Vo2ikicdyRI3S1nup9Oz9KJpVIOv_qpZ/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbyImSmMuWSZkdLjV0WL79h9wL_O0bIonitYGhCXMQ-G11PxaB8C-kMvgCBXrZ09aj-1/exec';
 const S={c:{},dirty:{},inflight:false,flushT:null,beat:null,tab:'home',token:'',user:null,exams:[],sess:null,qs:[],ans:{},cur:0,timer:null,offset:0,deadline:0,submitting:false,rev:null,filter:'ALL',from:'dash',op:null};
 const $=id=>document.getElementById(id);
 const ASTRO='<svg viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="100" width="80" height="52" rx="16" fill="#aab4d0" stroke="#8f9bb8" stroke-width="2"/><rect x="48" y="92" width="10" height="14" rx="4" fill="#8f9bb8"/><rect x="102" y="92" width="10" height="14" rx="4" fill="#8f9bb8"/><rect x="56" y="148" width="20" height="32" rx="9" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><rect x="84" y="148" width="20" height="32" rx="9" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><rect x="52" y="172" width="28" height="14" rx="7" fill="#7a8199"/><rect x="80" y="172" width="28" height="14" rx="7" fill="#7a8199"/><rect x="52" y="168" width="28" height="14" rx="7" fill="#ff6b6b"/><rect x="80" y="168" width="28" height="14" rx="7" fill="#ff6b6b"/><rect x="20" y="102" width="36" height="16" rx="8" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2" transform="rotate(-50 54 110)"/><rect x="104" y="102" width="36" height="16" rx="8" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2" transform="rotate(35 106 110)"/><circle cx="31" cy="82" r="9" fill="#ff9f43"/><circle cx="135" cy="131" r="9" fill="#ff9f43"/><rect x="52" y="96" width="56" height="56" rx="20" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><path d="M92 100q16 4 16 24v14q0 14-14 14h-6q12-10 12-26z" fill="#dbe3f5"/><rect x="52" y="142" width="56" height="8" rx="4" fill="#4dabf7"/><rect x="63" y="110" width="34" height="22" rx="6" fill="#3b4a7a"/><circle cx="71" cy="119" r="3.5" fill="#ff6b6b"/><circle cx="80" cy="119" r="3.5" fill="#ffd93d"/><circle cx="89" cy="119" r="3.5" fill="#51cf66"/><rect x="68" y="126" width="24" height="3" rx="1.5" fill="#7c8bc4"/><line x1="80" y1="5" x2="80" y2="16" stroke="#cfd8ee" stroke-width="3"/><circle cx="80" cy="5" r="4.5" fill="#ff6b6b"/><circle cx="35" cy="58" r="7" fill="#4dabf7"/><circle cx="125" cy="58" r="7" fill="#4dabf7"/><rect x="58" y="92" width="44" height="12" rx="6" fill="#4dabf7"/><circle cx="80" cy="58" r="44" fill="#fff" stroke="#cfd8ee" stroke-width="3"/><ellipse cx="80" cy="60" rx="34" ry="30" fill="#1b2a5e"/><circle cx="80" cy="65" r="22" fill="#ffd7b5"/><path d="M58 62q0-22 22-22t22 22q-9-9-22-9t-22 9z" fill="#5b3a29"/><circle cx="72" cy="67" r="3.4" fill="#1e1b4b"/><circle cx="88" cy="67" r="3.4" fill="#1e1b4b"/><circle cx="73.2" cy="65.8" r="1.1" fill="#fff"/><circle cx="89.2" cy="65.8" r="1.1" fill="#fff"/><ellipse cx="65" cy="74" rx="4" ry="2.6" fill="#ff9aa2"/><ellipse cx="95" cy="74" rx="4" ry="2.6" fill="#ff9aa2"/><path d="M73 74q7 7 14 0" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M54 50q3-9 14-13" stroke="#fff" stroke-opacity=".75" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="52" cy="60" r="2" fill="#fff" fill-opacity=".7"/></svg>';
@@ -305,7 +311,8 @@ function imgUrl(u){u=String(u).trim();const m=u.match(/\/d\/([-\w]{20,})|[?&]id=
   if(/^https?:\/\//.test(u))return u;return /^[\w\-./ %]+$/.test(u)?u:'';}
 function imgTag(u){const s=imgUrl(u);return s?'<img class="qimg" referrerpolicy="no-referrer" loading="lazy" src="'+esc(s)+'" alt="gambar">':'';}
 // teks biasa; [img:URL] bisa disisipkan di soal maupun pilihan jawaban
-function fmt(s){return String(s==null?'':s).split(/(\[img:[^\]\s]+\])/).map(t=>{const m=t.match(/^\[img:([^\]\s]+)\]$/);return m?imgTag(m[1]):esc(t).replace(/\n/g,'<br>');}).join('');}
+function fmt(s){if(/^\s*(https?:\/\/(drive|docs)\.google\.com\/\S+|https?:\/\/\S+\.(png|jpe?g|gif|webp|svg)(\?\S*)?|[\w\-./%]+\.(png|jpe?g|gif|webp|svg))\s*$/i.test(String(s==null?'':s)))return imgTag(String(s).trim());
+  return String(s==null?'':s).split(/(\[img:[^\]\s]+\])/).map(t=>{const m=t.match(/^\[img:([^\]\s]+)\]$/);return m?imgTag(m[1]):esc(t).replace(/\n/g,'<br>');}).join('');}
 function gambarHtml(g){return String(g||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).map(imgTag).join('');}
 // tabel: baris = enter, kolom dipisah |, baris pertama = judul kolom
 function tabelHtml(t){const r=String(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!r.length)return '';
@@ -479,15 +486,26 @@ function startTimer(){clearInterval(S.timer);
   tick();S.timer=setInterval(tick,500);}
 const cq=()=>S.qs[S.cur];
 const getA=q=>S.ans[q.id]||{j:'',r:false};
-function isAns(q){const a=S.ans[q.id];if(!a||!a.j)return false;if(isBS(q.tipe)){const x=a.j.split(',');return x.length===Object.keys(q.opsi).length&&x.indexOf('-')<0&&x.indexOf('')<0;}return true;}
+function isAns(q){const a=S.ans[q.id];if(!a||!a.j)return false;if(q.tipe==='ISIAN'||q.tipe==='URAIAN')return a.j.trim()!=='';if(isBS(q.tipe)){const x=a.j.split(',');return x.length===Object.keys(q.opsi).length&&x.indexOf('-')<0&&x.indexOf('')<0;}return true;}
 function bsArr(q){const n=Object.keys(q.opsi).length,a=getA(q).j.split(',');return Array.from({length:n},(_,i)=>a[i]&&a[i]!==''?a[i]:'-');}
+// letak gambar/tabel: kolom POSISI = ATAS | BAWAH | KIRI | KANAN (kosong = BAWAH), atau terpisah: GAMBAR=KIRI; TABEL=BAWAH
+function qBlock(o){
+  const P=String(o.pos||'').toUpperCase(),W='(ATAS|BAWAH|KIRI|KANAN)';
+  const get=k=>{const m=P.match(new RegExp(k+'\\s*[=:]\\s*'+W));if(m)return m[1];const d=P.match(new RegExp('^'+W+'$'));return d?d[1]:'BAWAH';};
+  const g=gambarHtml(o.gambar),tb=tabelHtml(o.tabel),gp=get('GAMBAR'),tp=get('TABEL');
+  const by=p=>(g&&gp===p?g:'')+(tb&&tp===p?tb:''),t='<div class="qtx">'+fmt(o.soal)+'</div>',L=by('KIRI'),R=by('KANAN');
+  if(L||R)return by('ATAS')+'<div class="qside">'+(L?'<div class="qm">'+L+'</div>':'')+t+(R?'<div class="qm">'+R+'</div>':'')+'</div>'+by('BAWAH');
+  return by('ATAS')+t+by('BAWAH');
+}
+function typeAns(v){const q=cq(),a=getA(q);S.ans[q.id]={j:v,r:a.r};saveQ(q.id);renderNav();}
 function renderQ(){
   const q=cq();if(!q)return;const a=getA(q),K=Object.keys(q.opsi);
   $('qNo').textContent='Soal '+(S.cur+1)+' dari '+S.qs.length;$('qKat').textContent=q.kat;
-  $('qText').innerHTML=fmt(q.soal)+gambarHtml(q.gambar)+tabelHtml(q.tabel);
+  $('qText').innerHTML=qBlock(q);
   const pr=Math.round((S.cur+1)/S.qs.length*100);$('progI').style.width=pr+'%';$('progR').style.left=Math.min(96,Math.max(3,pr))+'%';
-  $('hintT').innerHTML='<span class="hint">'+(q.tipe==='PGK'?'☑ Pilih SEMUA jawaban yang benar':isBS(q.tipe)?'👉 Tentukan tiap pernyataan':'👆 Pilih satu jawaban')+'</span>';
-  if(isBS(q.tipe)){const L=q.tipe==='SESUAI'?['Sesuai','Tidak sesuai']:['Benar','Salah'],v=bsArr(q);
+  $('hintT').innerHTML='<span class="hint">'+(q.tipe==='PGK'?'☑ Pilih SEMUA jawaban yang benar':isBS(q.tipe)?'👉 Tentukan tiap pernyataan':q.tipe==='ISIAN'?'✍️ Tulis jawaban singkatmu':q.tipe==='URAIAN'?'📝 Tulis jawabanmu dengan kalimat lengkap':'👆 Pilih satu jawaban')+'</span>';
+  if(q.tipe==='ISIAN'||q.tipe==='URAIAN'){const v=esc(a.j||'');$('opts').innerHTML=q.tipe==='ISIAN'?'<input class="ans" maxlength="100" autocomplete="off" placeholder="Ketik jawabanmu di sini…" value="'+v+'" oninput="typeAns(this.value)">':'<textarea class="ans" rows="6" maxlength="1500" placeholder="Tulis jawabanmu di sini…" oninput="typeAns(this.value)">'+v+'</textarea>';}
+  else if(isBS(q.tipe)){const L=q.tipe==='SESUAI'?['Sesuai','Tidak sesuai']:['Benar','Salah'],v=bsArr(q);
     $('opts').innerHTML=K.map((k,i)=>`<div class="bs"><span class="ot">${fmt(q.opsi[k])}</span><span class="bb"><button class="t ${v[i]==='B'?'on':''}" onclick="pickBS(${i},'B')">${L[0]}</button><button class="f ${v[i]==='S'?'on':''}" onclick="pickBS(${i},'S')">${L[1]}</button></span></div>`).join('');
   }else{const sel=a.j?a.j.split(','):[];
     $('opts').innerHTML=K.map(k=>`<button class="opt ${q.tipe==='PGK'?'pgk':''} ${sel.indexOf(k)>=0?'sel':''}" onclick="pick('${k}')"><span class="lt ${k}">${k}</span><span class="ot">${fmt(q.opsi[k])}</span></button>`).join('');}
@@ -532,6 +550,7 @@ async function finish(auto){
 document.addEventListener('keydown',e=>{
   if(!$('vLogin').classList.contains('hidden')&&e.key==='Enter'){doLogin();return;}
   if($('vExam').classList.contains('hidden')||!$('mbg').classList.contains('hidden'))return;
+  if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;
   const k=e.key.toUpperCase(),q=cq();
   if(q&&!isBS(q.tipe)&&'ABCDE'.includes(k)&&k.length===1&&q.opsi[k]!==undefined)pick(k);
   else if(e.key==='ArrowRight')nextQ();else if(e.key==='ArrowLeft')prevQ();
@@ -550,7 +569,7 @@ function showReview(r,fresh){
   $('rUjian').textContent=r.ujian;$('rStars').textContent='⭐'.repeat(n)+'☆'.repeat(3-n);$('rSkor').textContent=r.skor;
   $('rMsg').textContent=n===3?'Hebat sekali, astronot! 🌟':n===2?'Bagus! Sedikit lagi bintang tiga. 🚀':'Ayo semangat, coba lagi ya! 💪';
   $('rStatus').innerHTML=`<span class="pill ${r.lulus?'ok':'dg'}" style="font-size:14px;padding:7px 18px">${r.lulus?'LULUS':'BELUM LULUS'} (minimal ${r.kkm})</span>`;
-  $('rB').textContent=r.benar;$('rS').textContent=r.salah;$('rK').textContent=r.kosong;$('rD').textContent=r.durasi;
+  $('rStatus').innerHTML+=r.uraianBelum>0?'<div style="font-size:13px;color:var(--mu);margin-top:8px">✍️ Ada soal uraian yang menunggu nilai dari guru. Nilai akhir bisa berubah.</div>':'';$('rB').textContent=r.benar;$('rS').textContent=r.salah;$('rK').textContent=r.kosong;$('rD').textContent=r.durasi;
   $('pemb').classList.toggle('hidden',!r.pembahasan||!r.items.length);renderItems();show('vReview');
   if(fresh&&r.lulus)setTimeout(()=>celebrate(r),300);
 }
@@ -562,18 +581,37 @@ function renderItems(){
   const list=r.items.filter(i=>S.filter==='ALL'||(S.filter==='RAGU'?i.ragu:i.st===S.filter));
   $('items').innerHTML=list.map(itemHtml).join('')||'<div class="card" style="text-align:center">Tidak ada soal di filter ini.</div>';
 }
+function gradeHtml(it){
+  if(!S.rev||S.rev.mode==='KUNCI')return '';
+  if(S.user&&S.user.role==='OPERATOR')return `<div class="ro" style="border-color:#a29bfe;background:#f5f3ff"><span class="ot"><b>✍️ Nilai guru</b> (0 – ${it.max})</span><input id="gr${it.no}" type="number" inputmode="decimal" min="0" max="${it.max}" step="0.5" value="${it.nilai==null?'':it.nilai}" style="width:90px"><button class="btn pri sm" onclick="gradeU(${it.no})">Simpan</button></div>`;
+  return `<div class="ro ${it.nilai==null?'':'ok'}"><span class="ot">${it.nilai==null?'⏳ Menunggu penilaian guru':'<b>Nilai dari guru:</b> '+it.nilai+' / '+it.max}</span></div>`;
+}
+async function gradeU(no){
+  const it=S.rev.items.find(x=>x.no===no),v=$('gr'+no).value;
+  if(v===''){toast('Isi nilainya dulu.');return;}
+  load(true);
+  try{
+    const r=await gas('opNilaiUraian',S.token,S.rev.id,it.id,v);
+    it.nilai=Number(v);S.rev.skor=r.skor;S.rev.lulus=r.lulus;S.rev.uraianBelum=S.rev.items.filter(i=>i.tipe==='URAIAN'&&i.nilai==null).length;
+    const n=stars(r.skor);$('rSkor').textContent=r.skor;$('rStars').textContent='⭐'.repeat(n)+'☆'.repeat(3-n);
+    $('rStatus').innerHTML=`<span class="pill ${r.lulus?'ok':'dg'}" style="font-size:14px;padding:7px 18px">${r.lulus?'LULUS':'BELUM LULUS'} (minimal ${S.rev.kkm})</span>`+(S.rev.uraianBelum>0?'<div style="font-size:13px;color:var(--mu);margin-top:8px">✍️ Masih '+S.rev.uraianBelum+' soal uraian belum dinilai.</div>':'');
+    renderItems();toast('Nilai tersimpan. Nilai akhir siswa: '+r.skor);
+  }catch(e){toast(e.message);}finally{load(false);}
+}
 function setFilter(k){S.filter=k;renderItems();}
 function itemHtml(it){
-  const none=it.st==='NONE',stT={BENAR:'Benar ✔',SALAH:'Salah ✘',KOSONG:'Tidak dijawab'}[it.st],stC={BENAR:'ok',SALAH:'dg',KOSONG:'wr'}[it.st];
+  const none=it.st==='NONE',stT={BENAR:'Benar ✔',SALAH:'Salah ✘',KOSONG:'Tidak dijawab',URAIAN:(it.nilai==null?'Menunggu nilai guru ✍️':'Sudah dinilai ✔')}[it.st],stC={BENAR:'ok',SALAH:'dg',KOSONG:'wr',URAIAN:'bl'}[it.st];
   const K=Object.keys(it.opsi);let opts;
-  if(isBS(it.tipe)){const L=it.tipe==='SESUAI'?{B:'Sesuai',S:'Tidak sesuai'}:{B:'Benar',S:'Salah'},ja=(it.jawab||'').split(',');
+  if(it.tipe==='ISIAN'||it.tipe==='URAIAN'){
+    opts=(none?'':`<div class="ro ${it.tipe==='ISIAN'?(it.st==='BENAR'?'ok':'bad'):''}"><span class="ot"><b>Jawabanmu:</b><br>${it.jawab?fmt(it.jawab):'<i>kosong</i>'}</span></div>`)+(it.tipe==='ISIAN'?`<div class="ro ok"><span class="ot"><b>Jawaban benar:</b> ${esc((it.kunci||[]).join('  /  '))}</span></div>`:'');
+  }else if(isBS(it.tipe)){const L=it.tipe==='SESUAI'?{B:'Sesuai',S:'Tidak sesuai'}:{B:'Benar',S:'Salah'},ja=(it.jawab||'').split(',');
     opts=K.map((k,i)=>{const ky=it.kunci[i],jw=ja[i]&&ja[i]!=='-'?ja[i]:'',okk=!none&&jw===ky;
       return `<div class="ro ${none?'':(okk?'ok':'bad')}"><span class="ot">${fmt(it.opsi[k])}</span><em class="key">Kunci: ${L[ky]||'-'}</em>${none?'':`<em class="you">Jawabanmu: ${jw?L[jw]:'kosong'}</em>`}</div>`;}).join('');
   }else{const ja=it.jawab?it.jawab.split(','):[];
     opts=K.map(k=>{const ok=it.kunci.indexOf(k)>=0,pick=ja.indexOf(k)>=0;
       return `<div class="ro ${ok?'ok':''} ${pick&&!ok?'bad':''}"><span class="lt ${k}">${k}</span><span class="ot">${fmt(it.opsi[k])}</span>${pick?'<em class="you">Jawabanmu</em>':''}${ok?'<em class="key">Kunci</em>':''}</div>`;}).join('');}
   return `<div class="rv"><div class="rvh"><b>No. ${it.no}</b><span class="tag">${esc(it.kat)}</span>${none?'':`<span class="pill ${stC}">${stT}</span>`}${it.ragu?'<span class="pill wr">Ragu</span>':''}</div>
-    <div class="qtext" style="font-size:17px">${fmt(it.soal)}${gambarHtml(it.gambar)}${tabelHtml(it.tabel)}</div>${opts}
+    <div class="qtext" style="font-size:17px">${qBlock(it)}</div>${opts}${it.tipe==='URAIAN'?gradeHtml(it):''}
     <div class="ul"><b>💡 Pembahasan</b><br>${it.ulasan?fmt(it.ulasan):'<i style="color:var(--mu)">Belum ada pembahasan.</i>'}</div></div>`;
 }
 function backFromReview(){if(S.from==='op'&&S.user.role==='OPERATOR')return loadOp();if(S.from==='riwayat')return loadRiwayat();return loadDash();}
